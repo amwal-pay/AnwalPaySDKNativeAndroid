@@ -58,7 +58,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.amwal-pay:amwal_sdk:1.1.112")
+    implementation("com.amwal-pay:amwal_sdk:1.1.113")
 }
 ```
 
@@ -254,7 +254,8 @@ val config = AmwalSDK.Config(
     transactionType = AmwalSDK.Config.TransactionType.CARD_WALLET,
     transactionId = AmwalSDK.Config.generateTransactionId(), // Optional: Auto-generated if null
     additionValues = AmwalSDK.Config.generateDefaultAdditionValues(), // Optional: Custom key-value pairs
-    merchantReference = "optional-merchant-reference" // Optional: Merchant reference for transaction tracking
+    merchantReference = "optional-merchant-reference", // Optional: Merchant reference for transaction tracking
+    splitProfileId = "split-rule-profile-guid" // Optional: "By Transaction" split rule profile ID
 )
 ```
 
@@ -300,6 +301,8 @@ amwalSDK.start(
 - `transactionType`: Type of transaction (CARD_WALLET, GOOGLE_PAY)
 - `transactionId`: Optional unique transaction identifier (auto-generated if null)
 - `additionValues`: Optional custom key-value pairs for SDK configuration (includes merchantIdentifier for Apple Pay)
+- `merchantReference`: Optional merchant reference for transaction tracking
+- `splitProfileId`: Optional split rule profile ID (GUID) for transaction-level split settlement. Use it only when the merchant's split rule is configured as **By Transaction**: in the merchant portal, open the merchant's split rules, open the rule, and copy its `profileId` from the rule details. The transaction amount is then settled across the rule's settlement accounts by the rule's percentages. When omitted, the merchant's default settlement applies. Requires `amwal_sdk` 1.1.113 or later.
 
 ### Supported Currencies
 - OMR (Omani Rial)

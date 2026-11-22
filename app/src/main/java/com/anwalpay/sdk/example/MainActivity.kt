@@ -90,7 +90,9 @@ class MainActivity : ComponentActivity() {
                         "ignoreReceipt" to state.ignoreReceipt.value.toString(),
                         "useBottomSheetDesign" to state.useBottomSheetDesign.value.toString()
                     ),
-                    merchantReference = if (state.merchantReference.value.isNotBlank()) state.merchantReference.value else null
+                    merchantReference = if (state.merchantReference.value.isNotBlank()) state.merchantReference.value else null,
+                    // Optional: split rule profile ID (GUID) for "By Transaction" split settlement
+                    splitProfileId = state.splitProfileId.value.trim().ifBlank { null }
                 )
                 amwalSDKWrapper.start(this@MainActivity,config , onResponse = {
                     Log.d("MainActivity", "Response: $it")
