@@ -1,6 +1,7 @@
 package com.anwalpay.sdk.example
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -43,6 +44,8 @@ object SamsungPayQcLogs {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_STREAM, uri)
+                        // Lets the share sheet and the target app read the file.
+                        clipData = ClipData.newRawUri("Samsung Pay logs", uri)
                         putExtra(Intent.EXTRA_SUBJECT, "Samsung Pay logs - ${activity.packageName}")
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
