@@ -12,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +51,21 @@ fun PaymentFormScreen(state: PaymentFormState,onClick: () -> Unit, onDeleteCusto
             TopAppBar(
                 title = { Text("Amwal Pay Demo") },
                 actions = {
+                    // TEMPORARY: share Samsung Pay logs with the developer (remove once fixed).
+                    val activity = LocalContext.current as android.app.Activity
+                    IconButton(onClick = {
+                        SamsungPayQcLogs.share(
+                            activity,
+                            LogsManager.logs.joinToString("\n") {
+                                "${it.formattedTimestamp} [${it.type}] ${it.message}"
+                            }
+                        )
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share Samsung Pay logs"
+                        )
+                    }
                     IconButton(onClick = { showLogsViewer = true }) {
                         Icon(
                             imageVector = Icons.Default.Info,
