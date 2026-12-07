@@ -26,7 +26,7 @@ android {
         // registered on the Samsung Pay Developers portal. Override with
         // -PSPAY_SERVICE_ID=... if this app uses a different service.
         manifestPlaceholders["spayServiceId"] =
-            (project.findProperty("SPAY_SERVICE_ID") as String?) ?: "05fc1141c1164aa2a225b7"
+            (project.findProperty("SPAY_SERVICE_ID") as String?) ?: "4a9e8d5d95dc4cb79f5264"
     }
 
     signingConfigs {

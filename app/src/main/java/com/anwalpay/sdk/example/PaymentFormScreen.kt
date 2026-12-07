@@ -63,7 +63,7 @@ fun PaymentFormScreen(state: PaymentFormState,onClick: () -> Unit, onDeleteCusto
                     }) {
                         Icon(
                             imageVector = Icons.Default.Share,
-                            contentDescription = "Share Samsung Pay logs"
+                            contentDescription = "Share wallet logs"
                         )
                     }
                     IconButton(onClick = { showLogsViewer = true }) {
