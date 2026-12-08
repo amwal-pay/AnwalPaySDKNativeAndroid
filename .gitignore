@@ -16,3 +16,8 @@ local.properties
 /amwalsdk/repo/
 .idea
 app/release
+
+# Signing keys must never be committed
+*.jks
+*.keystore
+keystore_base64.txt
