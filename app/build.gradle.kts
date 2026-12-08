@@ -23,12 +23,17 @@ android {
         }
     }
 
+    // Release signing comes from the CI environment (Codemagic Android code signing sets these).
+    // Without them the release build falls back to the debug key, so local builds still work.
+    val releaseKeystore = System.getenv("CM_KEYSTORE_PATH")
     signingConfigs {
-         create("release") {
-            storeFile = file("../keystore.jks")
-            storePassword = "123456"
-            keyAlias = "amwal_key"
-            keyPassword = "123456"
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("CM_KEY_ALIAS")
+                keyPassword = System.getenv("CM_KEY_PASSWORD")
+            }
         }
     }
 
@@ -37,7 +42,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
         create("profile") {
             initWith(buildTypes.getByName("debug"))
