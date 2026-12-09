@@ -21,6 +21,12 @@ android {
             // Exclude x86/x86_64 (emulator-only) from production releases
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
+
+        // Samsung Pay. The service ID and this app's package/signature must be
+        // registered on the Samsung Pay Developers portal. Override with
+        // -PSPAY_SERVICE_ID=... if this app uses a different service.
+        manifestPlaceholders["spayServiceId"] =
+            (project.findProperty("SPAY_SERVICE_ID") as String?) ?: "4a9e8d5d95dc4cb79f5264"
     }
 
     signingConfigs {

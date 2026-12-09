@@ -36,6 +36,24 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:exported="false"
             />
+
+        <!-- Samsung Pay service ID (from app/build.gradle.kts). While the service is in
+             Test stage, only Samsung accounts added as testers for this service ID on the
+             Samsung Pay portal can pay; others get "this app isn't supported by Samsung Pay". -->
+        <meta-data
+            android:name="spay_service_id"
+            android:value="${spayServiceId}" />
+
+        <!-- TEMPORARY: shares the Samsung Pay QC log file (SamsungPayQcLogs). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.qclogs.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/qc_logs_paths" />
+        </provider>
     </application>
 
 </manifest>

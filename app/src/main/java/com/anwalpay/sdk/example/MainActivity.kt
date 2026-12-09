@@ -80,7 +80,10 @@ class MainActivity : ComponentActivity() {
                     transactionType = when (state.transactionType.value) {
                         TransactionType.NFC -> AmwalSDK.Config.TransactionType.NFC
                         TransactionType.CARD_WALLET -> AmwalSDK.Config.TransactionType.CARD_WALLET
-                        TransactionType.GOOGLE_PAY -> AmwalSDK.Config.TransactionType.GOOGLE_PAY
+                        // Samsung Pay runs on the SDK's wallet screen; walletFullCycleProvider
+                        // below switches it from Google Pay to Samsung Pay.
+                        TransactionType.GOOGLE_PAY,
+                        TransactionType.SAMSUNG_PAY -> AmwalSDK.Config.TransactionType.GOOGLE_PAY
                     },
                     transactionId = AmwalSDK.Config.generateTransactionId(), // Optional: Can be null for auto-generation
                     additionValues = mapOf(
@@ -88,9 +91,14 @@ class MainActivity : ComponentActivity() {
                         "primaryColor" to colorToHex(state.primaryColor.value),
                         "secondaryColor" to colorToHex(state.secondaryColor.value),
                         "ignoreReceipt" to state.ignoreReceipt.value.toString(),
-                        "useBottomSheetDesign" to state.useBottomSheetDesign.value.toString()
+                        "useBottomSheetDesign" to state.useBottomSheetDesign.value.toString(),
+                        "walletFullCycleProvider" to
+                            if (state.transactionType.value == TransactionType.SAMSUNG_PAY) "samsung_pay" else "google_pay",
+                        "walletFullCycleSimulatorEnabled" to "false"
                     ),
-                    merchantReference = if (state.merchantReference.value.isNotBlank()) state.merchantReference.value else null
+                    merchantReference = if (state.merchantReference.value.isNotBlank()) state.merchantReference.value else null,
+                    // Optional: split rule profile ID (GUID) for "By Transaction" split settlement
+                    splitProfileId = state.splitProfileId.value.trim().ifBlank { null }
                 )
                 amwalSDKWrapper.start(this@MainActivity,config , onResponse = {
                     Log.d("MainActivity", "Response: $it")
