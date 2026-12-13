@@ -98,7 +98,8 @@ class MainActivity : ComponentActivity() {
                     ),
                     merchantReference = if (state.merchantReference.value.isNotBlank()) state.merchantReference.value else null,
                     // Optional: split rule profile ID (GUID) for "By Transaction" split settlement
-                    splitProfileId = state.splitProfileId.value.trim().ifBlank { null }
+                    splitProfileId = state.splitProfileId.value.trim().ifBlank { null },
+                    secureHash = state.secureHash.value // signs the SmartBox Samsung Pay / Google Pay requests (amwal_sdk 1.1.123+)
                 )
                 amwalSDKWrapper.start(this@MainActivity,config , onResponse = {
                     Log.d("MainActivity", "Response: $it")
