@@ -24,3 +24,9 @@
 # See app/build/outputs/mapping/release/missing_rules.txt after a failed release build.
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 -dontwarn org.slf4j.impl.StaticMDCBinder
+# Samsung Pay SDK (bundled in com.amwal-pay:amwal_sdk). Its payment/card classes are
+# Parcelables passed to the Samsung Wallet app over IPC, so they must not be renamed/stripped.
+-keep class com.samsung.android.sdk.** { *; }
+-keep interface com.samsung.android.sdk.** { *; }
+-dontwarn com.samsung.android.sdk.**
+-keep class com.amwalpay.sdk.SamsungPayHandler { *; }

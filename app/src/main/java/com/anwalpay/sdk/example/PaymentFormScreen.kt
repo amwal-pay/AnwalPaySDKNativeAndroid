@@ -12,6 +12,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,6 +51,21 @@ fun PaymentFormScreen(state: PaymentFormState,onClick: () -> Unit, onDeleteCusto
             TopAppBar(
                 title = { Text("Amwal Pay Demo") },
                 actions = {
+                    // TEMPORARY: share Samsung Pay logs with the developer (remove once fixed).
+                    val activity = LocalContext.current as android.app.Activity
+                    IconButton(onClick = {
+                        SamsungPayQcLogs.share(
+                            activity,
+                            LogsManager.logs.joinToString("\n") {
+                                "${it.formattedTimestamp} [${it.type}] ${it.message}"
+                            }
+                        )
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share wallet logs"
+                        )
+                    }
                     IconButton(onClick = { showLogsViewer = true }) {
                         Icon(
                             imageVector = Icons.Default.Info,
@@ -82,6 +99,7 @@ fun PaymentFormScreen(state: PaymentFormState,onClick: () -> Unit, onDeleteCusto
                 CustomTextField("Amount", state.amount.value) { state.amount.value = it }
                 CustomTextField("Secret Key", state.secureHash.value) { state.secureHash.value = it }
                 CustomTextField("Merchant Reference (Optional)", state.merchantReference.value) { state.merchantReference.value = it }
+                CustomTextField("Split Profile ID (Optional)", state.splitProfileId.value) { state.splitProfileId.value = it }
 
                 // Dropdowns
                 CustomDropdown(
@@ -170,6 +188,7 @@ data class PaymentFormState(
     var secureHash: MutableState<String> = mutableStateOf("2B03FCDC101D3F160744342BFBA0BEA0E835EE436B6A985BA30464418392C703"),
     var selectedEnv: MutableState<Environment> = mutableStateOf(Environment.UAT),
     var merchantReference: MutableState<String> = mutableStateOf("1234"),
+    var splitProfileId: MutableState<String> = mutableStateOf(""),
     var primaryColor: MutableState<Color> = mutableStateOf(hexToColor("#7F22FF")),
     var secondaryColor: MutableState<Color> = mutableStateOf(hexToColor("#37658c")),
     var ignoreReceipt: MutableState<Boolean> = mutableStateOf(false),
