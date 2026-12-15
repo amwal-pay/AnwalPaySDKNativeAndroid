@@ -12,8 +12,9 @@ android {
         applicationId = "com.anwalpay.sdk.example"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Codemagic passes -PversionCode / -PversionName so each Firebase build is a new version.
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
