@@ -13,8 +13,9 @@ android {
         minSdk = 24
         targetSdk = 35
         // Codemagic passes -PversionCode / -PversionName so each Firebase build is a new version.
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (project.findProperty("versionName") as String?) ?: "1.0"
+        // A blank or missing property falls back to the defaults instead of failing.
+        versionCode = (project.findProperty("versionCode") as String?)?.trim()?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?)?.trim()?.takeIf { it.isNotEmpty() } ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
