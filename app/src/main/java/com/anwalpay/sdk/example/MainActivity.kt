@@ -46,6 +46,23 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             Log.d("MainActivity", "Starting SDK initialization")
             LogsManager.addLog("Starting SDK initialization", LogType.INFO)
+
+            val secretKey = state.secureHash.value.trim()
+            if (secretKey.isEmpty()) {
+                Log.w("MainActivity", "Merchant secret key is empty")
+                LogsManager.addLog(
+                    "Payment initialization failed: Merchant secret key is empty",
+                    LogType.ERROR
+                )
+                android.app.AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Merchant Key Required")
+                    .setMessage(
+                        "Please enter your merchant secret key from the Amwal Pay merchant portal (or pass -PamwalSecureHash=... / AMWAL_SECURE_HASH at build time) before starting a payment."
+                    )
+                    .setPositiveButton("OK", null)
+                    .show()
+                return@launch
+            }
             
             val storedCustomerId = withContext(Dispatchers.IO){StorageClient.getCustomerId(this@MainActivity)}
             
@@ -58,7 +75,7 @@ class MainActivity : ComponentActivity() {
                 env = state.selectedEnv.value,
                 merchantId = state.merchantId.value,
                 customerId = storedCustomerId,
-                secureHashValue = state.secureHash.value
+                secureHashValue = secretKey
             )
 
             // Handle the session token response

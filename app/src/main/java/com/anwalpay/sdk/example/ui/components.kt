@@ -43,11 +43,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 @Composable
-fun CustomTextField(label: String, value: String, onValueChange: (String) -> Unit) {
+fun CustomTextField(
+    label: String,
+    value: String,
+    placeholder: String? = null,
+    isError: Boolean = false,
+    supportingText: String? = null,
+    onValueChange: (String) -> Unit
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
+        isError = isError,
+        supportingText = supportingText?.let { { Text(it) } },
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Text),
         singleLine = true

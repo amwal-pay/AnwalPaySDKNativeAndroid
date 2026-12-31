@@ -16,3 +16,9 @@ local.properties
 /amwalsdk/repo/
 .idea
 app/release
+
+# Local Android signing files
+*.jks
+*.keystore
+key.properties
+*keystore*.txt
