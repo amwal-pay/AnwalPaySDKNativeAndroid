@@ -80,7 +80,17 @@ fun PaymentFormScreen(state: PaymentFormState,onClick: () -> Unit, onDeleteCusto
                 CustomTextField("Merchant Id", state.merchantId.value) { state.merchantId.value = it }
                 CustomTextField("Terminal Id", state.terminalId.value) { state.terminalId.value = it }
                 CustomTextField("Amount", state.amount.value) { state.amount.value = it }
-                CustomTextField("Secret Key", state.secureHash.value) { state.secureHash.value = it }
+                CustomTextField(
+                    label = "Secret Key",
+                    value = state.secureHash.value,
+                    placeholder = "Enter merchant secret key",
+                    isError = state.secureHash.value.isBlank(),
+                    supportingText = if (state.secureHash.value.isBlank()) {
+                        "Merchant secret key is required to start a payment."
+                    } else {
+                        null
+                    }
+                ) { state.secureHash.value = it }
                 CustomTextField("Merchant Reference (Optional)", state.merchantReference.value) { state.merchantReference.value = it }
 
                 // Dropdowns
@@ -167,7 +177,7 @@ data class PaymentFormState(
     var currency: MutableState<AmwalSDK.Config.Currency> = mutableStateOf(AmwalSDK.Config.Currency.OMR),
     var language: MutableState<String> = mutableStateOf("en"),
     var transactionType: MutableState<TransactionType> = mutableStateOf(TransactionType.CARD_WALLET),
-    var secureHash: MutableState<String> = mutableStateOf("2B03FCDC101D3F160744342BFBA0BEA0E835EE436B6A985BA30464418392C703"),
+    var secureHash: MutableState<String> = mutableStateOf(BuildConfig.AMWAL_SECURE_HASH),
     var selectedEnv: MutableState<Environment> = mutableStateOf(Environment.UAT),
     var merchantReference: MutableState<String> = mutableStateOf("1234"),
     var primaryColor: MutableState<Color> = mutableStateOf(hexToColor("#7F22FF")),

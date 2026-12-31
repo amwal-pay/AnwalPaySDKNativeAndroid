@@ -115,6 +115,9 @@ android {
 
 ## Implementation
 
+Obtain your Merchant ID, Terminal ID, and Secret Key (Secure Hash) from the Amwal Pay merchant portal (or Amwal Pay onboarding support for SIT/UAT credentials).
+Enter the Secret Key in the example app at runtime, or prefill it at build time via `-PamwalSecureHash=<your_key>` or the `AMWAL_SECURE_HASH` environment variable.
+
 ### 1. Session Token Generation (This needs to be generated from from backend side, The API to generate SessionToken is mentioned in Section 4)
 
 First, you need to generate a session token using the following code:

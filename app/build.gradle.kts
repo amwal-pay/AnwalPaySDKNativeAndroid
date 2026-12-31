@@ -27,6 +27,12 @@ val hasReleaseSigning = listOf(
     releaseKeyPassword,
 ).all { it != null }
 
+val defaultMerchantKey = (
+    (project.findProperty("amwalSecureHash") as? String)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv("AMWAL_SECURE_HASH")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: ""
+).replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "com.anwalpay.sdk.example"
     compileSdk = 35
@@ -37,6 +43,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "AMWAL_SECURE_HASH", "\"$defaultMerchantKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -81,6 +88,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
