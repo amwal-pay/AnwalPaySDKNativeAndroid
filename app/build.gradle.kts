@@ -1,4 +1,6 @@
+import java.io.File
 import java.util.Properties
+import org.gradle.api.GradleException
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,24 +10,63 @@ plugins {
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
+val hasKeyPropertiesFile = keystorePropertiesFile.exists()
+if (hasKeyPropertiesFile) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
-fun signingProperty(propKey: String, envKey: String): String? =
-    keystoreProperties.getProperty(propKey)?.trim()?.takeIf { it.isNotEmpty() }
-        ?: System.getenv(envKey)?.trim()?.takeIf { it.isNotEmpty() }
+val cmEnvNames = listOf(
+    "CM_KEYSTORE_PATH",
+    "CM_KEYSTORE_PASSWORD",
+    "CM_KEY_ALIAS",
+    "CM_KEY_PASSWORD",
+)
+val anyCmEnvSet = cmEnvNames.any { !System.getenv(it).isNullOrBlank() }
 
-val releaseStoreFile = signingProperty("storeFile", "CM_KEYSTORE_PATH")
-val releaseStorePassword = signingProperty("storePassword", "CM_KEYSTORE_PASSWORD")
-val releaseKeyAlias = signingProperty("keyAlias", "CM_KEY_ALIAS")
-val releaseKeyPassword = signingProperty("keyPassword", "CM_KEY_PASSWORD")
-val hasReleaseSigning = listOf(
-    releaseStoreFile,
-    releaseStorePassword,
-    releaseKeyAlias,
-    releaseKeyPassword,
-).all { it != null }
+var releaseStoreFile: File? = null
+var releaseStorePassword: String? = null
+var releaseKeyAlias: String? = null
+var releaseKeyPassword: String? = null
+var releaseSigningError: String? = null
+
+if (hasKeyPropertiesFile) {
+    val requiredKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val missingKeys = requiredKeys.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+    if (missingKeys.isNotEmpty()) {
+        releaseSigningError =
+            "Incomplete release signing configuration in key.properties: missing ${missingKeys.joinToString(", ")}."
+    } else {
+        val candidateFile = rootProject.file(keystoreProperties.getProperty("storeFile")!!.trim())
+        if (!candidateFile.isFile) {
+            releaseSigningError =
+                "Release signing keystore file configured by storeFile in key.properties does not exist."
+        } else {
+            releaseStoreFile = candidateFile
+            releaseStorePassword = keystoreProperties.getProperty("storePassword")!!.trim()
+            releaseKeyAlias = keystoreProperties.getProperty("keyAlias")!!.trim()
+            releaseKeyPassword = keystoreProperties.getProperty("keyPassword")!!.trim()
+        }
+    }
+} else if (anyCmEnvSet) {
+    val missingVars = cmEnvNames.filter { System.getenv(it).isNullOrBlank() }
+    if (missingVars.isNotEmpty()) {
+        releaseSigningError =
+            "Incomplete CI release signing configuration: missing ${missingVars.joinToString(", ")}."
+    } else {
+        val candidateFile = rootProject.file(System.getenv("CM_KEYSTORE_PATH")!!.trim())
+        if (!candidateFile.isFile) {
+            releaseSigningError =
+                "Release signing keystore file configured by CM_KEYSTORE_PATH does not exist."
+        } else {
+            releaseStoreFile = candidateFile
+            releaseStorePassword = System.getenv("CM_KEYSTORE_PASSWORD")!!.trim()
+            releaseKeyAlias = System.getenv("CM_KEY_ALIAS")!!.trim()
+            releaseKeyPassword = System.getenv("CM_KEY_PASSWORD")!!.trim()
+        }
+    }
+}
+
+val hasValidReleaseSigning = releaseStoreFile != null && releaseSigningError == null
 
 val defaultMerchantKey = (
     (project.findProperty("amwalSecureHash") as? String)?.trim()?.takeIf { it.isNotEmpty() }
@@ -54,9 +95,9 @@ android {
     }
 
     signingConfigs {
-        if (hasReleaseSigning) {
+        if (hasValidReleaseSigning) {
             create("release") {
-                storeFile = rootProject.file(releaseStoreFile!!)
+                storeFile = releaseStoreFile
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -69,10 +110,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            if (hasValidReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (releaseSigningError == null) {
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
         create("profile") {
@@ -114,4 +155,13 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+}
+
+val signingValidationError = releaseSigningError
+if (signingValidationError != null) {
+    tasks.matching { it.name == "preReleaseBuild" || it.name == "validateSigningRelease" }.configureEach {
+        doFirst {
+            throw GradleException(signingValidationError)
+        }
+    }
 }
