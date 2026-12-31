@@ -78,6 +78,9 @@ dependencies {
 private val amwalSDK by lazy { AmwalSDK() }
 ```
 
+3. **Release signing (optional):** Release builds fall back to the local Android debug keystore by default so the example builds out of the box.
+   To sign release builds with your own keystore, add an untracked `key.properties` file at the project root with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword` (or set `CM_KEYSTORE_PATH`, `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, and `CM_KEY_PASSWORD` in CI).
+
 ## Native ABIs
 
 Limiting which CPU architectures ship in your **release** APK keeps download size smaller: native `.so` libraries are duplicated per ABI, so dropping emulator-only slices (`x86` / `x86_64`) reduces the packaged footprint.
